@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Familie – Wer ist das? Was macht sie?</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+      font-family: 'Comic Neue', sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 15px;
+    }
+    h1 {
+      color: #2c3e50;
+      font-size: 28px;
+      margin: 15px 0;
+      text-shadow: 1px 1px 2px rgba(255,255,255,0.7);
+    }
+    .instructions {
+      color: #2c3e50;
+      font-size: 18px;
+      margin-bottom: 20px;
+      background: rgba(255,255,255,0.8);
+      padding: 10px;
+      border-radius: 16px;
+      display: inline-block;
+    }
+    .family-member {
+      width: 110px;
+      height: 110px;
+      margin: 10px;
+      border-radius: 16px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: transform 0.2s, border 0.2s;
+    }
+    .family-member:hover {
+      transform: scale(1.05);
+    }
+    .action {
+      width: 90px;
+      height: 90px;
+      margin: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 3px solid #fff;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    }
+    .action img {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+    }
+    .selection-area {
+      background: rgba(255,255,255,0.9);
+      padding: 15px;
+      border-radius: 20px;
+      margin-top: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .firework {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .firework svg {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Familie – Wer ist das? Was macht sie?</h1>
+    <div class="instructions">Klicke zuerst auf eine Person, dann auf eine Aktion!</div>
+
+    <!-- Семья -->
+    <div id="family">
+      <img src="bilder/vater.jpeg" class="family-member" data-name="Vater" data-german="der Vater" />
+      <img src="bilder/mutter.jpeg" class="family-member" data-name="Mutter" data-german="die Mutter" />
+      <img src="bilder/bruder.jpeg" class="family-member" data-name="Bruder" data-german="der Bruder" />
+      <img src="bilder/schwester.jpeg" class="family-member" data-name="Schwester" data-german="die Schwester" />
+      <img src="bilder/opa.jpeg" class="family-member" data-name="Opa" data-german="der Opa" />
+      <img src="bilder/oma.jpeg" class="family-member" data-name="Oma" data-german="die Oma" />
+    </div>
+
+    <!-- Действия -->
+    <div class="selection-area">
+      <div class="action" data-verb="klettert"><img src="bilder/klettert.png" /></div>
+      <div class="action" data-verb="malt"><img src="bilder/malt.png" /></div>
+      <div class="action" data-verb="rutscht"><img src="bilder/rutscht.png" /></div>
+      <div class="action" data-verb="hupft"><img src="bilder/hupft.png" /></div>
+      <div class="action" data-verb="schaukelt"><img src="bilder/schaukelt.png" /></div>
+      <div class="action" data-verb="rennt"><img src="bilder/rennt.png" /></div>
+    </div>
+  </div>
+
+  <div class="firework" id="firework">
+    <svg><text x="50%" y="50%" text-anchor="middle" font-size="80" fill="#FFD700">🎉</text></svg>
+  </div>
+
+  <script>
+    let selectedPerson = null;
+    const familyMembers = document.querySelectorAll('.family-member');
+    const actions = document.querySelectorAll('.action');
+    const fireworkEl = document.getElementById('firework');
+
+    function speakGerman(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'de-DE';
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    familyMembers.forEach(img => {
+      img.addEventListener('click', () => {
+        selectedPerson = {
+          name: img.dataset.name,
+          german: img.dataset.german
+        };
+        familyMembers.forEach(i => i.style.border = '4px solid #fff');
+        img.style.border = '4px solid #FFD700';
+      });
+    });
+
+    actions.forEach(action => {
+      action.addEventListener('click', () => {
+        if (!selectedPerson) return;
+
+        const verb = action.dataset.verb;
+     const fullPhrase = `Wer ist das? Das ist ${selectedPerson.german}! ${selectedPerson.german} ${verb}.`;
+        
+        speakGerman(fullPhrase);
+
+        fireworkEl.style.opacity = '1';
+        setTimeout(() => {
+          fireworkEl.style.opacity = '0';
+        }, 800);
+
+        selectedPerson = null;
+        familyMembers.forEach(i => i.style.border = '4px solid #fff');
+      });
+    });
+  </script>
+</body>
+</html>
